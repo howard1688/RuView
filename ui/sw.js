@@ -1,11 +1,11 @@
 // RuView Service Worker - Offline caching for the dashboard shell
-// Strategy: Network-first for API calls, Cache-first for static assets
+// Strategy: Network-only for live API data, network-first for static assets
 
 // Bumped from v1: an older SW cached `/oauth/status` cache-first, so browsers
 // that ran it hold a permanently signed-out answer. `activate` deletes every
 // cache whose name is not CACHE_NAME, so bumping is what evicts it from clients
 // already in the field. Bump again if a future change poisons the cache.
-const CACHE_NAME = 'ruview-v2';
+const CACHE_NAME = 'ruview-v3-i18n';
 
 // Requests whose response depends on the caller's credentials. These must never
 // be served from the Cache API.
@@ -17,7 +17,7 @@ const CACHE_NAME = 'ruview-v2';
 // worker entirely — showed the true state. (ADR-271.)
 const NEVER_CACHE_PREFIXES = ['/oauth/'];
 
-// What may be served cache-first. Previously cache-first was the *catch-all* for
+// What may be handled as static UI. Previously cache-first was the *catch-all* for
 // everything outside `/api/` and `/health/`, which meant any endpoint added at a
 // new path was frozen on first response. An allowlist fails safe instead: an
 // unrecognised path goes to the network untouched.
@@ -50,7 +50,10 @@ const SHELL_ASSETS = [
   '/utils/data-export.js',
   '/utils/fullscreen.js',
   '/utils/connection-status.js',
-  '/utils/mobile-nav.js'
+  '/utils/mobile-nav.js',
+  '/utils/i18n.js',
+  '/pose-fusion.html',
+  '/observatory.html'
 ];
 
 // Install - cache shell assets
@@ -80,7 +83,7 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch - network-first for API, cache-first for static
+// Fetch - network-only for API, network-first for static UI
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
@@ -114,33 +117,29 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets and the app shell: cache-first with network fallback.
+  // Static assets and the app shell: network-first so a normal navigation
+  // picks up UI/i18n changes. Cache-first made users press Ctrl+F5 after
+  // returning from Pose Fusion because the old dashboard shell won forever.
   if (request.mode === 'navigate' || STATIC_ASSET.test(url.pathname)) {
-    event.respondWith(cacheFirst(request));
+    event.respondWith(networkFirstStatic(request));
   }
 
   // Anything else is left alone and goes to the network as normal.
 });
 
-async function cacheFirst(request) {
-  // `ignoreSearch` so the shell is a single entry. Sign-in redirects back to
-  // `/ui/?signed_in=<ms>`, which would otherwise mint a fresh cache entry per
-  // sign-in and never hit any of them again.
-  const cached = await caches.match(request, { ignoreSearch: true });
-  if (cached) return cached;
-
+async function networkFirstStatic(request) {
   try {
     const response = await fetch(request);
     if (response.ok) {
       const cache = await caches.open(CACHE_NAME);
-      // Store under the search-less URL to match how it is looked up above.
       const key = new URL(request.url);
       key.search = '';
-      cache.put(key.toString(), response.clone());
+      await cache.put(key.toString(), response.clone());
     }
     return response;
   } catch {
-    // Return offline fallback for HTML navigation
+    const cached = await caches.match(request, { ignoreSearch: true });
+    if (cached) return cached;
     if (request.headers.get('Accept')?.includes('text/html')) {
       const fallback = await caches.match('/index.html');
       if (fallback) return fallback;

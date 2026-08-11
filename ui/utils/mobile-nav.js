@@ -58,6 +58,8 @@ export class MobileNav {
       const item = document.createElement(tab.tagName === 'A' ? 'a' : 'button');
       item.className = 'mobile-nav-item';
       item.textContent = tab.textContent.trim();
+      const i18nKey = tab.getAttribute('data-i18n');
+      if (i18nKey) item.setAttribute('data-i18n', i18nKey);
 
       if (tab.tagName === 'A') {
         item.href = tab.href;

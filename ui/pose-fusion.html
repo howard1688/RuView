@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RuView — Dual-Modal Pose Estimation</title>
+  <title data-i18n="pose.title">RuView — Dual-Modal Pose Estimation</title>
   <link rel="stylesheet" href="pose-fusion/css/style.css?v=13">
 </head>
 <body>
@@ -12,9 +12,10 @@
   <header class="header">
     <div class="header-left">
       <div class="logo"><span class="pi">&pi;</span> RuView</div>
-      <div class="header-title">Dual-Modal Pose Estimation — Live Video + WiFi CSI Fusion</div>
+      <div class="header-title" data-i18n="pose.subtitle">Dual-Modal Pose Estimation — Live Video + WiFi CSI Fusion</div>
     </div>
     <div class="header-right">
+      <div data-i18n-locale-slot></div>
       <select id="mode-select" class="mode-select">
         <option value="dual">Dual Mode (Video + CSI)</option>
         <option value="video">Video Only</option>
@@ -41,8 +42,8 @@
 
       <div id="camera-prompt" class="camera-prompt">
         <div class="camera-prompt-label" id="prompt-mode-label">DUAL FUSION</div>
-        <p>Enable your webcam for live video pose estimation.<br>
-           Or switch to <strong>CSI Only</strong> mode for WiFi-based sensing.</p>
+        <p><span data-i18n="pose.cameraPrompt">Enable your webcam for live video pose estimation.</span><br>
+           <span data-i18n="pose.cameraAlternative">Or switch to CSI Only mode for WiFi-based sensing.</span></p>
         <button id="start-camera-btn">Enable Camera</button>
       </div>
     </div>
