@@ -109,10 +109,11 @@ export class SensingTab {
           <div class="sensing-card">
             <div class="sensing-card-title">About This Data</div>
             <p class="sensing-about-text">
-              Metrics are computed from WiFi Channel State Information (CSI).
-              With <strong><span id="sensingNodeCount">0</span> ESP32 node(s)</strong> you get presence detection, breathing
-              estimation, and gross motion. Add <strong>3-4+ ESP32 nodes</strong>
-              around the room for spatial resolution and limb-level tracking.
+              <span data-i18n="sensing.aboutIntro">Metrics are computed from WiFi Channel State Information (CSI). With</span>
+              <strong><span id="sensingNodeCount">0</span> <span data-i18n="sensing.espNodes">ESP32 node(s)</span></strong>
+              <span data-i18n="sensing.aboutMiddle">you get presence detection, breathing estimation, and gross motion. Add</span>
+              <strong>3-4+ ESP32 nodes</strong>
+              <span data-i18n="sensing.aboutEnd">around the room for spatial resolution and limb-level tracking.</span>
             </p>
           </div>
 

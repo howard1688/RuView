@@ -9,6 +9,7 @@
  * - Reflective floor, settings dialog, and practical data HUD
  */
 import { withWsTicket } from '../../services/ws-ticket.js';
+import { i18n } from '../../utils/i18n.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -716,4 +717,5 @@ class Observatory {
   }
 }
 
+i18n.init();
 new Observatory();

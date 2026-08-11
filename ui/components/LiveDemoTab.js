@@ -280,7 +280,7 @@ export class LiveDemoTab {
                     </div>
                   </div>
                 </div>
-                <p class="setup-note">
+                <p class="setup-note" data-i18n="demo.signalModeHelp">
                   Signal-Derived mode uses aggregate CSI features.
                   For per-limb tracking, load a trained <code>.rvf</code> model
                   with <code>--model path.rvf</code> and use 4+ sensors.

@@ -241,7 +241,7 @@ class WiFiDensePoseApp {
     this.quickSettings = new QuickSettings(this);
     this.quickSettings.init();
 
-    // Internationalization (EN/PL)
+    // Internationalization (EN/PL/Traditional Chinese)
     i18n.init();
 
     // Keyboard shortcuts (pass app reference for tab switching)
@@ -292,8 +292,12 @@ class WiFiDensePoseApp {
   // Register service worker for offline capability
   registerServiceWorker() {
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').then(reg => {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
         console.info('Service worker registered:', reg.scope);
+        // Check for a newer UI shell on every page load. The worker uses
+        // skipWaiting()/clients.claim(), so a normal navigation is enough to
+        // pick up locale changes without a hard refresh.
+        reg.update().catch(() => {});
       }).catch(err => {
         console.warn('Service worker registration failed:', err);
       });

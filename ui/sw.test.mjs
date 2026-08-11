@@ -45,7 +45,7 @@ function loadServiceWorker() {
     },
     keys: async () => Array.from(entries.keys()).map((url) => ({ url })),
     delete: async (req) => entries.delete(String(req.url ?? req)),
-    match: async () => undefined,
+    match: async (req) => entries.get(String(req.url ?? req)),
   };
 
   const sandbox = {
@@ -59,7 +59,7 @@ function loadServiceWorker() {
       open: async () => cacheStub,
       keys: async () => [],
       delete: async () => true,
-      match: async () => undefined,
+      match: async (req) => entries.get(String(req.url ?? req)),
     },
     // Never actually reached: every assertion below inspects the routing
     // decision, not the network.
@@ -131,15 +131,28 @@ test('an unrecognised path is left to the network rather than cached', () => {
   assert.equal(route('/some/future/endpoint'), false);
 });
 
-test('static assets are still served cache-first', () => {
+test('static assets are still handled by the offline shell', () => {
   // The offline shell is the point of the worker; the fix must not disable it.
   for (const p of ['/app.js', '/style.css', '/components/TabManager.js', '/icons/logo.svg']) {
-    assert.equal(route(p), true, `${p} should be cache-first`);
+    assert.equal(route(p), true, `${p} should be handled as a static asset`);
   }
 });
 
-test('a navigation request is still served cache-first', () => {
+test('a navigation request is still handled by the offline shell', () => {
   assert.equal(route('/ui/', { mode: 'navigate' }), true);
+});
+
+test('a static request prefers the network over an existing cached copy', async () => {
+  const worker = loadServiceWorker();
+  const url = `${ORIGIN}/app.js`;
+  const cached = { source: 'cached' };
+  const fresh = { ok: true, source: 'network', clone: () => ({ source: 'network-clone' }) };
+  worker.entries.set(url, cached);
+  worker.sandbox.fetch = async () => fresh;
+
+  const { responded } = dispatch('/app.js', { sw: worker });
+  assert.equal(await responded, fresh, 'normal reloads must receive the current UI asset');
+  assert.notEqual(worker.entries.get(url), cached, 'the offline copy should be refreshed');
 });
 
 test('API paths are still routed through the worker', () => {
